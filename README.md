@@ -2,26 +2,51 @@
 
 在被控电脑运行 LinkDesk。安卓手机、Mac 和 Windows 电脑均可用 Chrome 或 Edge 访问控制页。每台被控电脑单独启动，使用自己的地址和配对码。一次允许一台设备控制主屏幕。
 
-## 启动被控端
+## [下载 v0.3.1 预览版](https://github.com/11wonder/LinkDesk/releases/tag/v0.3.1)
 
-- **Mac（Apple 芯片）** 解压后打开 LinkDesk.app。点击「开始共享」时按提示在「系统设置 → 隐私与安全性」允许 LinkDesk 使用「屏幕录制」和「辅助功能」。每次授权后退出再打开。当前版本是本地构建，未做 Apple 公证。
-- **Windows 10/11** 先安装 [Python 3.12](https://www.python.org/downloads/windows/)，保留 pip、Tcl/Tk 和 Python Launcher。解压整个文件夹后双击 Start-Windows.cmd。首次启动联网安装依赖。需要单独的 EXE 时，双击 Build-Windows.cmd，生成文件在 dist/LinkDesk.exe。防火墙如有提示，仅允许所需的受信任网络。
-- **源码运行** 用带 Tk 的 Python 3.12 创建并激活虚拟环境，执行 `python -m pip install -r requirements.txt` 和 `python linkdesk.py`。Mac 本地打包可安装 PyInstaller 后执行 `python -m PyInstaller -w --name LinkDesk --osx-bundle-identifier com.linkdesk.desktop --add-data "viewer.html:." linkdesk.py`。
+[安卓 APK](https://github.com/11wonder/LinkDesk/releases/download/v0.3.1/LinkDesk.apk) · [Windows x64 安装包](https://github.com/11wonder/LinkDesk/releases/download/v0.3.1/LinkDesk-Setup-x64.exe) · [Mac（Apple 芯片）安装包](https://github.com/11wonder/LinkDesk/releases/download/v0.3.1/LinkDesk-Mac-arm64.pkg)
+
+## 安装与扫码连接
+
+1. **Mac（Apple 芯片）** 双击 LinkDesk-Mac-arm64.pkg 安装，从「应用程序」启动 LinkDesk。按提示在系统设置中允许屏幕录制与辅助功能，授权后退出再打开。安装包未经 Apple 公证。
+2. **Windows 10/11 x64** 双击 LinkDesk-Setup-x64.exe，自动安装到当前用户目录并创建桌面和开始菜单快捷方式。内置运行环境，无需安装 Python。请在更新或卸载前退出程序。安装包没有 Windows 发布者签名。
+3. **安卓 8.0 及以上** 打开 LinkDesk.apk，按系统提示确认安装。打开应用时选择「扫码连接电脑」，允许使用相机。请仅安装可信来源的文件。
+4. 同一 Wi-Fi 下，电脑点击「开始共享」，在安卓 LinkDesk 内扫描屏幕二维码，再输入 10 位配对码。应用自动核对局域网证书并记住上次成功连接的地址，不保存配对码。局域网共享重新启动后需要重新扫码。安卓右键、拖动和滚动模式再次点击即可关闭，切换到后台时自动断开。
+
+只需在要控制的电脑上安装对应系统的版本。使用另一台电脑控制时，直接在浏览器输入共享地址。旧版 0.1.0 的局域网二维码不包含证书指纹，安卓应用需要配套新版电脑端。
+
+## 桌面快捷方式
+
+**安卓手机** 安装后可在应用列表点 LinkDesk 图标打开。想把图标放在主屏幕时，点首页「添加到主屏幕」，按系统提示确认。若手机桌面不支持此功能，可从应用列表长按 LinkDesk 图标并拖到主屏幕。
+
+**Windows** 安装后双击桌面上的 LinkDesk，或者从开始菜单打开。删除了桌面图标时，可以从开始菜单启动后重新创建。
+
+在电脑端点击顶部的「创建桌面快捷方式」。以后双击桌面上的 LinkDesk 即可启动，启动后需要手动点击「开始共享」。Windows 安装时会自动创建快捷方式。Mac 建议从「应用程序」打开后再创建，移动应用后可删除旧快捷方式并重新创建。
+
+## 在应用里查看说明
+
+- **电脑端** 点击右上角「使用说明」或按 F1，按 Esc 返回。实际共享状态显示在右上角。共享时，点击「复制」获取浏览器地址。连接后配对码会隐藏。
+- **安卓端** 在首页点「使用说明」，已连接时点顶部「说明」。工具栏中亮绿色的模式表示正在使用，再点一次即可恢复普通点击。断开按钮在右上角。
+- **浏览器端** 在配对前和控制时均可打开「使用说明」。按 Esc 关闭说明。电脑上显示的配对码分两组，输入时无需空格。
+
+## 源码运行
+
+- **源码运行** 用带 Tk 的 Python 3.12 创建并激活虚拟环境，执行 `python -m pip install -r requirements.txt` 和 `python linkdesk.py`。Mac 本地打包可安装 PyInstaller 后执行 `python -m PyInstaller -w --name LinkDesk --icon assets/linkdesk.icns --add-data "assets:assets" --osx-bundle-identifier com.linkdesk.desktop --add-data "viewer.html:." linkdesk.py`。
 
 ## 外出连接
 
 1. 在被控电脑和控制设备安装 [Tailscale](https://tailscale.com/download)，登录同一个私人网络并保持连接。Mac 请使用放在「应用程序」中的 Tailscale，或确保 tailscale 命令可用。[官方快速入门](https://tailscale.com/docs/how-to/quickstart)
 2. 在被控电脑选「外出连接」，点击「开始共享」。手机扫码打开页面，或在另一台电脑浏览器完整输入显示的地址。此模式使用 Tailscale 加密隧道，应用层地址为 http://100.x.x.x:8742。无需在路由器开放端口。不要将服务转发到公网。
-3. 输入 10 位配对码。二维码只含地址。出门前收藏地址、妥善保存配对码，并切到手机移动数据试连一次。保持被控电脑通电、唤醒、登录且应用运行。睡眠、重启或退出程序都会中断连接。系统锁屏、登录窗口及 Windows UAC 安全桌面不保证可操作。
+3. 输入 10 位配对码。外出连接二维码只含地址，局域网二维码另含证书指纹。出门前收藏地址、妥善保存配对码，并切到手机移动数据试连一次。保持被控电脑通电、唤醒、登录且应用运行。睡眠、重启或退出程序都会中断连接。系统锁屏、登录窗口及 Windows UAC 安全桌面不保证可操作。
 4. 浏览器「断开」允许稍后使用原码重连。主机「停止共享」或退出程序会终止服务，下次启动共享会重新生成配对码。任何知道配对码且能访问该地址的人都可以操作桌面，请勿分享配对码或主机界面截图。
 
 ## 同一 Wi-Fi
 
-选择「局域网」后开始共享，使用显示的 https 地址。此模式不需要 Tailscale。每次启动使用临时自签名证书，浏览器可能提示证书不受信任。仅在可信局域网中使用，核对地址，并将浏览器证书的 SHA-256 指纹与主机「查看证书指纹」所示值核对。无法核对时请改用外出连接。若找不到地址，检查代理、VPN、访客 Wi-Fi 设备隔离和防火墙。
+选择「同一 Wi-Fi」后开始共享，使用显示的 https 地址。此模式不需要 Tailscale。每次启动使用临时自签名证书，浏览器可能提示证书不受信任。仅在可信局域网中使用，核对地址，并将浏览器证书的 SHA-256 指纹与主机「查看证书指纹」所示值核对。无法核对时请改用外出连接。若找不到地址，检查代理、VPN、访客 Wi-Fi 设备隔离和防火墙。
 
 ## 操作
 
-- 手机上横屏使用效果更好。点按为左键，连点两次为双击。「右键」生效一次。「拖动」和「滚动」为持续模式，再点一次关闭。底部工具栏可横向滑动。
+- 手机上横屏使用效果更好。点按为左键，连点两次为双击。浏览器的「右键」生效一次。「拖动」和「滚动」为持续模式，再点一次关闭。底部工具栏可横向滑动。
 - 点「键盘」输入中文并发送，每次最多 500 字。复制和粘贴操作使用被控电脑的剪贴板。电脑端可直接使用鼠标和键盘，浏览器或系统保留的快捷键可能无法转发。
 - 点「高清」可切换到「流畅」以减少流量。画面以 JPEG 传输，最高约 12 帧/秒，实际速度受网络和屏幕尺寸影响。暂不传输声音、文件或多屏画面。
 - 测试脚本 test_viewer.py 需要 Chrome 和 Python playwright 包。它只在回环地址使用模拟画面，不会操作真实桌面。

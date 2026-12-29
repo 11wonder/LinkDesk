@@ -2,28 +2,68 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="/logo.png">
 <title>LinkDesk · 远程桌面</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#0b1018;color:#eef3fa;font:15px system-ui,sans-serif;height:100dvh;display:flex;flex-direction:column}
-header,footer,.line{display:flex;align-items:center;gap:10px}header{padding:12px 4%;border-bottom:1px solid #263142;background:#101722}b{font-size:19px;letter-spacing:-.6px}
-svg{width:30px;color:#61e9c5}small{margin-left:auto;color:#97a9bd}main{flex:1;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 32%,#14323780,transparent 60%);padding:18px}
-form{width:min(100%,390px);border:1px solid #2b3c4c;border-radius:22px;background:#131d2a;padding:32px;box-shadow:0 16px 54px #0003}
-h1{font-size:26px;margin:16px 0 6px}p{color:#a2b1c4;line-height:1.7;margin:0 0 22px}button,input{border:1px solid #344255;border-radius:10px;background:#1b2636;color:inherit;padding:12px;font:inherit;min-width:0}
-button{cursor:pointer;white-space:nowrap;touch-action:manipulation}button:hover{filter:brightness(1.2)}button:active,.on{background:#304e55}input:focus{outline:2px solid #62e8c5}
-form input,form button{width:100%}form input{font:23px monospace;background:#0b131f;text-align:center;letter-spacing:4px;margin-bottom:14px}.primary{background:#65ebc7;color:#08261f;font-weight:700;border:0}
+*{box-sizing:border-box}
+body{margin:0;color:#f5f9ff;background:#0c1425;font:15px system-ui,sans-serif;height:100vh;height:100dvh;display:flex;flex-direction:column}
+header,footer,.line{display:flex;align-items:center;gap:10px}
+header{padding:14px 4%;border-bottom:1px solid #213452}
+header img{width:36px}
+b{font-size:22px;letter-spacing:-.6px}
+small{margin-left:auto;color:#adbed8;font-size:14px}
+button,input{border:0;border-radius:11px;background:#223754;color:inherit;padding:12px 16px;font:inherit;min-width:0}
+button{font-weight:600;cursor:pointer;white-space:nowrap;touch-action:manipulation}
+button:hover{filter:brightness(1.16)}
+button:focus-visible,input:focus-visible{outline:2px solid #65efd1;outline-offset:3px}
+button:active,.on,.primary{background:#65efd1;color:#0b2333}
+button:disabled{opacity:.65}
+header button{padding:10px 15px;font-size:14px}
+#bye{color:#ffb0a6}
+main{flex:1;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 45% 55%,#17325a66,transparent 68%)}
+form{width:min(100%,790px);display:grid;grid-template-columns:46% 1fr;border-radius:24px;overflow:hidden;background:#152139;box-shadow:0 20px 85px #0003}
+aside{background:#182f58;text-align:center;padding:40px 16px}
+aside img{display:block;width:100%;max-width:300px;margin:auto}
+aside strong{display:block;font-size:22px;margin:16px 0 8px}
+span{color:#b6c8e3}
+article{padding:44px 36px;align-self:center}
+h1{font-size:26px;margin:0 0 12px}
+p{line-height:1.75;color:#bccce3;margin:0 0 22px}
+form input,form button{width:100%;min-height:52px}
+form input{font:22px monospace;background:#0c1425;text-align:center;letter-spacing:5px;margin-bottom:16px;border:1px solid #324967}
+form input::placeholder{font:16px system-ui;letter-spacing:1px;color:#98acc9}
 #err{color:#ffac99;margin-top:12px;font-size:14px}#err:empty{display:none}
-[hidden]{display:none!important}#stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:auto;background:#05070a}
+[hidden]{display:none!important}
+dialog{border:1px solid #344966;border-radius:22px;color:inherit;background:#152139;width:min(94%,480px);padding:24px}
+dialog::backdrop{background:#020819bf}
+dialog h2{margin:0 0 20px}dialog strong{color:#65efd1}dialog p{margin:6px 0 16px}dialog button{width:100%}
+#stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:auto;background:#05070a}
 #screen{max-width:100%;max-height:100%;touch-action:none;user-select:none;cursor:crosshair}
-footer{overflow-x:auto;padding:10px max(10px,env(safe-area-inset-left)) max(10px,env(safe-area-inset-bottom));gap:6px}
-footer button{font-size:14px;padding:11px 14px}#bye{color:#ffb0a6;padding:7px 12px}#entry{padding:8px}#words{flex:1;font-size:16px}
-@media(max-height:500px){header{padding:4px 12px}footer{padding:4px}footer button{padding:7px 12px}form{padding:16px}form svg{display:none}h1{margin-top:0}}
+footer{overflow-x:auto;padding:10px max(10px,env(safe-area-inset-left)) max(10px,env(safe-area-inset-bottom));gap:7px;justify-content:safe center}
+footer button{font-size:14px;padding:12px 15px}
+#entry{padding:8px}#words{flex:1;font-size:16px}
+@media(max-width:670px){
+ header{gap:6px;padding:10px}header img{width:30px}b{font-size:18px}small{font-size:12px}header button{padding:9px;font-size:13px}
+ main{padding:16px}form{display:block;max-width:410px}aside{padding:14px}aside img{max-width:200px}
+ aside strong,aside span{display:none}article{padding:26px 22px}h1{font-size:22px}
+}
+@media(max-height:530px){
+ header{padding:4px 12px}footer,main{padding:5px}footer button,header button{padding:8px 12px}
+ aside{display:none}form{display:block;max-width:430px}article{padding:16px 24px}h1{font-size:19px;margin-bottom:6px}
+ p{margin-bottom:10px}form input,form button{min-height:42px;padding:8px}
+}
 </style>
-<header><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3"><rect x="2" y="5" width="23" height="17" rx="4"/><path d="M8 27h11M13 22v5"/><path fill="currentColor" stroke="none" d="M16 13l15 7-6 2-2 7z"/></svg><b>LinkDesk</b><small id="status">远程桌面</small><button id="bye" hidden>断开</button></header>
+<header><img src="/logo.png" alt=""><b>LinkDesk</b><small id="status">远程桌面</small><button id="help">使用说明</button><button id="bye" hidden>断开</button></header>
+<dialog id="guide" aria-labelledby="how"><h2 id="how">使用说明</h2>
+<strong>配对码在哪里？</strong><p>在被控电脑上点「开始共享」，二维码下方会显示 10 位数字。停止后重新共享会更换配对码。</p>
+<strong>如何操作桌面？</strong><p>点击或轻触画面。「右键」生效一次，「拖动」和「滚动」再次点按可退出。左右滑动底部工具栏可找到更多按键，点击「键盘」可发送中文。</p>
+<strong>画面卡顿或连接失败？</strong><p>点「高清」切换到「流畅」。若无法连接，请检查电脑是否唤醒、地址是否变化，以及是否已有其他设备连接。外出时请保持两端 Tailscale 在线。</p>
+<button class="primary" id="closeHelp">知道了</button></dialog>
 <main id="welcome"><form id="login">
-<svg style="width:54px" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="6" width="36" height="26" rx="5"/><path d="M12 39h12M19 32v7M10 19h12m-5-5 5 5-5 5"/><rect x="29" y="18" width="16" height="25" rx="3" fill="#131d2a"/><path d="M35 38h4"/></svg>
-<h1>连接电脑</h1><p>输入被控电脑上显示的 10 位配对码</p>
+<aside><img src="/devices.png" alt=""><strong>远程桌面</strong><span id="host"></span></aside>
+<article><h1>连接电脑</h1><p>请输入被控电脑上显示的 10 位配对码。</p>
 <input id="pin" autocomplete="off" inputmode="numeric" type="password" placeholder="配对码" aria-label="配对码" pattern="[0-9]{10}" maxlength="10" required>
-<button class="primary" id="join">连接桌面 →</button><div role="alert" id="err"></div>
+<button class="primary" id="join">连接桌面 →</button><div role="alert" id="err"></div></article>
 </form></main>
 <section id="stage" hidden><img id="screen" draggable="false" alt="正在获取画面"></section>
 <div id="entry" class="line" hidden><input id="words" maxlength="500" placeholder="输入文字，发送到电脑"><button class="primary" id="send">发送</button><button id="hide">收起</button></div>
@@ -35,6 +75,9 @@ footer button{font-size:14px;padding:11px 14px}#bye{color:#ffb0a6;padding:7px 12
 </footer>
 <script>
 const $=id=>document.getElementById(id), img=$('screen')
+$('host').textContent=location.hostname
+$('help').onclick=()=>$('guide').showModal()
+$('closeHelp').onclick=()=>$('guide').close()
 let ws,os,mode='',pressed=false,start,url,low=false
 function send(op,extra={}){if(ws?.readyState===1&&os)ws.send(JSON.stringify({op,...extra}))}
 function view(active){
@@ -107,7 +150,7 @@ document.querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>{
 })
 const keys={' ':'space',Escape:'esc',ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',PageUp:'page_up',PageDown:'page_down'}
 window.onkeydown=e=>{
- if(!os||e.target===$('words')||e.isComposing)return
+ if($('guide').open||!os||e.target===$('words')||e.isComposing)return
  e.preventDefault()
  const mods=['ctrl','meta','alt','shift'].filter(k=>e[k+'Key']).map(k=>k==='meta'?'cmd':k)
  if(e.key.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey)send('text',{text:e.key})

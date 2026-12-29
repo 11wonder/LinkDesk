@@ -48,7 +48,7 @@ class Host:
     async def index(self, request):
         return web.Response(text=self.html,content_type='text/html',headers={
             'Cache-Control':'no-store','X-Frame-Options':'DENY',
-            'Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src blob:; connect-src 'self' "+self.url.replace('http','ws',1)+"; frame-ancestors 'none'"})
+            'Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' blob:; connect-src 'self' "+self.url.replace('http','ws',1)+"; frame-ancestors 'none'"})
 
     async def session(self, request):
         if self.vpn and self.ip != '127.0.0.1' and ipaddress.ip_address(request.remote) not in ipaddress.ip_network('100.64.0.0/10'):
@@ -131,6 +131,10 @@ class Host:
         self.stop = stop
         app = web.Application()
         app.add_routes([web.get('/',self.index),web.get('/session',self.session)])
+        for name in ('devices.png','logo.png'):
+            async def asset(request, name=name):
+                return web.FileResponse(Path(__file__).with_name('assets') / name)
+            app.router.add_get('/'+name,asset)
         runner = web.AppRunner(app,access_log=None,shutdown_timeout=2)
         await runner.setup()
         try:
