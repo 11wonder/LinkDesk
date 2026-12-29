@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>LinkDesk · 远程桌面</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1018;color:#eef3fa;font:15px system-ui,sans-serif;height:100dvh;display:flex;flex-direction:column}
+header,footer,.line{display:flex;align-items:center;gap:10px}header{padding:12px 4%;border-bottom:1px solid #263142;background:#101722}b{font-size:19px;letter-spacing:-.6px}
+svg{width:30px;color:#61e9c5}small{margin-left:auto;color:#97a9bd}main{flex:1;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 32%,#14323780,transparent 60%);padding:18px}
+form{width:min(100%,390px);border:1px solid #2b3c4c;border-radius:22px;background:#131d2a;padding:32px;box-shadow:0 16px 54px #0003}
+h1{font-size:26px;margin:16px 0 6px}p{color:#a2b1c4;line-height:1.7;margin:0 0 22px}button,input{border:1px solid #344255;border-radius:10px;background:#1b2636;color:inherit;padding:12px;font:inherit;min-width:0}
+button{cursor:pointer;white-space:nowrap;touch-action:manipulation}button:hover{filter:brightness(1.2)}button:active,.on{background:#304e55}input:focus{outline:2px solid #62e8c5}
+form input,form button{width:100%}form input{font:23px monospace;background:#0b131f;text-align:center;letter-spacing:4px;margin-bottom:14px}.primary{background:#65ebc7;color:#08261f;font-weight:700;border:0}
+#err{color:#ffac99;margin-top:12px;font-size:14px}#err:empty{display:none}
+[hidden]{display:none!important}#stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:auto;background:#05070a}
+#screen{max-width:100%;max-height:100%;touch-action:none;user-select:none;cursor:crosshair}
+footer{overflow-x:auto;padding:10px max(10px,env(safe-area-inset-left)) max(10px,env(safe-area-inset-bottom));gap:6px}
+footer button{font-size:14px;padding:11px 14px}#bye{color:#ffb0a6;padding:7px 12px}#entry{padding:8px}#words{flex:1;font-size:16px}
+@media(max-height:500px){header{padding:4px 12px}footer{padding:4px}footer button{padding:7px 12px}form{padding:16px}form svg{display:none}h1{margin-top:0}}
+</style>
+<header><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3"><rect x="2" y="5" width="23" height="17" rx="4"/><path d="M8 27h11M13 22v5"/><path fill="currentColor" stroke="none" d="M16 13l15 7-6 2-2 7z"/></svg><b>LinkDesk</b><small id="status">远程桌面</small><button id="bye" hidden>断开</button></header>
+<main id="welcome"><form id="login">
+<svg style="width:54px" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="6" width="36" height="26" rx="5"/><path d="M12 39h12M19 32v7M10 19h12m-5-5 5 5-5 5"/><rect x="29" y="18" width="16" height="25" rx="3" fill="#131d2a"/><path d="M35 38h4"/></svg>
+<h1>连接电脑</h1><p>输入被控电脑上显示的 10 位配对码</p>
+<input id="pin" autocomplete="off" inputmode="numeric" type="password" placeholder="配对码" aria-label="配对码" pattern="[0-9]{10}" maxlength="10" required>
+<button class="primary" id="join">连接桌面 →</button><div role="alert" id="err"></div>
+</form></main>
+<section id="stage" hidden><img id="screen" draggable="false" alt="正在获取画面"></section>
+<div id="entry" class="line" hidden><input id="words" maxlength="500" placeholder="输入文字，发送到电脑"><button class="primary" id="send">发送</button><button id="hide">收起</button></div>
+<footer id="bar" hidden>
+<button id="keyboard">键盘</button><button id="right">右键</button><button id="drag">拖动</button><button id="scroll">滚动</button>
+<button data-key="enter">回车</button><button data-key="backspace">退格</button><button data-key="esc">Esc</button><button data-key="tab">Tab</button>
+<button data-key="c">复制</button><button data-key="v">粘贴</button><button data-key="z">撤销</button>
+<button id="quality">高清</button><button id="full">全屏</button>
+</footer>
+<script>
+const $=id=>document.getElementById(id), img=$('screen')
+let ws,os,mode='',pressed=false,start,url,low=false
+function send(op,extra={}){if(ws?.readyState===1&&os)ws.send(JSON.stringify({op,...extra}))}
+function view(active){
+ $('welcome').hidden=active
+ for(const id of ['stage','bar','bye'])$(id).hidden=!active
+ $('status').textContent=active?os+' · 已连接':'远程桌面'
+ $('entry').hidden=true
+ $('join').disabled=false
+ $('join').textContent='连接桌面 →'
+}
+$('login').onsubmit=e=>{
+ e.preventDefault()
+ $('join').disabled=true;$('join').textContent='连接中…';$('err').textContent=''
+ ws=new WebSocket(location.origin.replace('http','ws')+'/session')
+ ws.onopen=()=>{ws.send($('pin').value);$('pin').value=''}
+ ws.onmessage=e=>{
+  if(typeof e.data==='string'){
+   const data=JSON.parse(e.data)
+   if(data.error){$('err').textContent=data.error;return}
+   os=data.os;view(true);send('frame',{low})
+  }else{
+   if(url)URL.revokeObjectURL(url)
+   img.src=url=URL.createObjectURL(e.data)
+  }
+ }
+ ws.onclose=()=>{
+  if(!$('err').textContent)$('err').textContent=os?'连接已断开':'连接失败，请检查网络与共享状态'
+  os=null;pressed=false;setMode('');view(false);img.removeAttribute('src');$('words').value=''
+  if(url)URL.revokeObjectURL(url)
+ }
+}
+img.onload=()=>send('frame',{low})
+$('bye').onclick=()=>ws.close()
+function setMode(m){mode=m;for(const id of ['right','drag','scroll'])$(id).classList.toggle('on',id===m)}
+for(const id of ['right','drag','scroll'])$(id).onclick=()=>setMode(mode===id?'':id)
+function point(e){
+ const r=img.getBoundingClientRect()
+ return {x:(e.clientX-r.x)/r.width,y:(e.clientY-r.y)/r.height,button:mode==='right'?2:e.button}
+}
+img.oncontextmenu=e=>e.preventDefault()
+img.onpointerdown=e=>{
+ if(!e.isPrimary)return
+ e.preventDefault();img.setPointerCapture(e.pointerId);pressed=true;start=e.clientY
+ if(mode==='scroll')send('move',point(e))
+ else if(e.pointerType==='mouse'||mode==='drag')send('down',point(e))
+}
+img.onpointermove=e=>{
+ if(!e.isPrimary)return
+ if(mode==='scroll'&&pressed){
+  const n=Math.trunc((e.clientY-start)/14)
+  if(n){send('wheel',{n});start=e.clientY}
+ }else if(e.pointerType==='mouse'||(pressed&&mode==='drag'))send('move',point(e))
+}
+img.onpointerup=img.onpointercancel=e=>{
+ if(!pressed||!e.isPrimary)return
+ pressed=false
+ if(mode!=='scroll'){
+  if(e.pointerType!=='mouse'&&mode!=='drag'&&e.type==='pointerup')send('down',point(e))
+  send('up',point(e))
+ }
+ if(mode==='right')setMode('')
+}
+img.onwheel=e=>{e.preventDefault();send('wheel',{n:-Math.sign(e.deltaY)*3})}
+$('keyboard').onclick=()=>{$('entry').hidden=false;$('words').focus()}
+$('hide').onclick=()=>$('entry').hidden=true
+$('send').onclick=()=>{send('text',{text:$('words').value});$('words').value='';$('words').focus()}
+$('words').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('send').click()}
+document.querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>{
+ const key=b.dataset.key;send('key',{key,mods:key.length===1?[os==='Mac'?'cmd':'ctrl']:[]})
+})
+const keys={' ':'space',Escape:'esc',ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',PageUp:'page_up',PageDown:'page_down'}
+window.onkeydown=e=>{
+ if(!os||e.target===$('words')||e.isComposing)return
+ e.preventDefault()
+ const mods=['ctrl','meta','alt','shift'].filter(k=>e[k+'Key']).map(k=>k==='meta'?'cmd':k)
+ if(e.key.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey)send('text',{text:e.key})
+ else send('key',{key:keys[e.key]||e.key.toLowerCase(),mods})
+}
+$('quality').onclick=()=>{low=!low;$('quality').textContent=low?'流畅':'高清'}
+$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
+window.onpagehide=()=>ws?.close()
+</script></html>

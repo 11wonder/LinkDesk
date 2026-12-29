@@ -1,0 +1,7 @@
+aiohttp>=3.12,<4
+mss>=10,<11
+pillow>=11,<14
+qrcode>=8,<9
+cryptography>=44
+pyobjc-framework-Quartz>=10; sys_platform=="darwin"
+pynput>=1.8,<2; sys_platform=="win32"
