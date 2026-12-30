@@ -1,4 +1,4 @@
-# LinkDesk 0.3.1 本地构建
+# LinkDesk 0.5.0 本地构建
 
 在仓库根目录操作。所有产物写入 dist。请勿将签名密钥放入仓库。
 
@@ -9,5 +9,6 @@
 ```sh
 python3.12 -m pip install --platform win_amd64 --only-binary=:all: --target .build/win/packages --no-compile aiohttp 'mss<11' pillow qrcode cryptography six
 python3.12 -m pip install --no-deps --target .build/win/packages --no-compile pynput==1.8.2
+python3.12 -m pip install --platform win_amd64 --only-binary=:all: --target .build/win/rtc --no-compile 'aiortc>=1.14,<2' certifi
 LC_ALL=en_US.UTF-8 makensis installers/windows.nsi
 ```

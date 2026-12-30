@@ -5,6 +5,7 @@ OutFile "../dist/LinkDesk-Setup-x64.exe"
 RequestExecutionLevel user
 InstallDir "$LOCALAPPDATA\Programs\LinkDesk"
 SetCompressor /SOLID lzma
+SetCompressorDictSize 8
 ShowInstDetails nevershow
 AutoCloseWindow true
 Page instfiles
@@ -15,6 +16,7 @@ Section
  File /r "../.build/win/python/*"
  SetOutPath "$INSTDIR\runtime\Lib\site-packages"
  File /r "../.build/win/packages/*"
+ File /r "../.build/win/rtc/*"
  SetOutPath "$INSTDIR"
  SetOutPath "$INSTDIR\assets"
  File "../assets/*.png"
@@ -22,6 +24,8 @@ Section
  SetOutPath "$INSTDIR"
  File "../linkdesk.py"
  File "../desktop.py"
+ File "../devices.py"
+ File "../internet.py"
  File "../server.py"
  File "../viewer.html"
  File "../README.md"
@@ -42,6 +46,8 @@ Section "Uninstall"
  RMDir /r "$INSTDIR\assets"
  Delete "$INSTDIR\linkdesk.py"
  Delete "$INSTDIR\desktop.py"
+ Delete "$INSTDIR\devices.py"
+ Delete "$INSTDIR\internet.py"
  Delete "$INSTDIR\server.py"
  Delete "$INSTDIR\viewer.html"
  Delete "$INSTDIR\README.md"

@@ -1,0 +1,22 @@
+[Unit]
+Description=LinkDesk signaling
+After=network.target
+
+[Service]
+User=linkdesk
+Group=linkdesk
+WorkingDirectory=/opt/linkdesk
+EnvironmentFile=/etc/linkdesk/gateway.env
+Environment=LINKDESK_DB=/var/lib/linkdesk/devices.sqlite
+ExecStart=/opt/linkdesk/venv/bin/python -B /opt/linkdesk/gateway.py serve
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/linkdesk
+
+[Install]
+WantedBy=multi-user.target
